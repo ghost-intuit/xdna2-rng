@@ -1,7 +1,7 @@
 # xoshiro128++ on the AMD XDNA 2 NPU
 
 A small, standalone example of a random number generator on the AMD XDNA 2
-NPU (Strix and Krackan), written with IRON from
+NPU (npu2); tested on Strix (Ryzen AI 9 HX PRO 370). Written with IRON from
 [mlir-aie](https://github.com/Xilinx/mlir-aie). Each lane of each compute tile
 runs its own xoshiro128++ 1.0 stream (Blackman and Vigna, 2019), and a CPU
 reference checks every output bit for bit.
