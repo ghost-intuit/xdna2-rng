@@ -11,6 +11,13 @@ extern "C" {
 // then the advanced state as in. LANES and WORDS come from -D flags.
 void xoshiro_rng(const uint32_t *__restrict in, uint32_t *__restrict out) {
   static_assert(LANES % 16 == 0);
+  // The shifts in gen_next lower through srs, whose modes are core-global
+  // and sticky. Floor and no saturation give the wrapping 32-bit arithmetic
+  // the reference models.
+  aie::rounding_mode saved_rounding =
+      aie::swap_rounding(aie::rounding_mode::floor);
+  aie::saturation_mode saved_saturation =
+      aie::swap_saturation(aie::saturation_mode::none);
   uint32_t *state = out + WORDS * LANES;
   for (int v = 0; v < LANES; v += 16) {
     vu s0 = ld(in + v), s1 = ld(in + LANES + v), s2 = ld(in + 2 * LANES + v),
@@ -22,6 +29,8 @@ void xoshiro_rng(const uint32_t *__restrict in, uint32_t *__restrict out) {
     st(state + 2 * LANES + v, s2);
     st(state + 3 * LANES + v, s3);
   }
+  aie::set_saturation(saved_saturation);
+  aie::set_rounding(saved_rounding);
 }
 
 } // extern "C"
